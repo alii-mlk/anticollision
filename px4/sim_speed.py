@@ -4,13 +4,15 @@
 The real time factor is how many seconds of simulated time the machine
 produces per second of wall-clock time. At 1.0 the simulation keeps up with
 reality. Below that it runs in slow motion, which on its own is fine: the
-physics is the same and simulated time still measures the flight correctly.
-It becomes a problem when the autopilot does not know about it, because a
-flight controller that expects sensor data every few milliseconds of its own
-clock then declares the sensors dead.
+physics is the same, PX4 runs in lockstep with Gazebo, and simulated time
+still measures the flight correctly. The programs that run on the wall clock
+(MAVROS and the setpoint stream of the mission nodes) do see the difference,
+so runs far below real time are not used.
 
-This is the measurement to take first when drones fall out of the sky without
-touching anything, and after every change to the number of drones.
+Take this measurement after every change to the number of drones, and before
+blaming a failure on the speed of the machine. Three drones once seemed to be
+too many for the VM. Measured, the simulation ran at 0.99 of real time, and
+the cause was the MAVLink system IDs (see start_px4_multi.sh).
 
 It also lists which processes are consuming the processor, which separates
 "the machine is saturated" from "the machine is idle and something else is

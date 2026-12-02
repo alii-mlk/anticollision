@@ -56,7 +56,7 @@ The path is checked at points at most about 5 cm apart, so a check can be
 off by up to about 2.5 cm.
 
 Usage:
-  shield = Shield(ShieldSettings.load("rl/shield_settings.json"),
+  shield = Shield(ShieldSettings.load("default"),   # or a JSON settings file
                   decision_dt=policy.decision_dt,
                   speed_xy=policy.speed_xy, speed_z=policy.speed_z)
   action, what = shield.filter(action, pos, vel, boxes, others_pos, others_vel)
@@ -94,7 +94,7 @@ OUTCOMES = ("unchanged", "changed", "hover", "no_safe")
 
 @dataclass
 class ShieldSettings:
-    """The four numbers of the safety layer. ES tunes them in phase W."""
+    """The four numbers of the safety layer, tuned by rl/tune_shield.py."""
 
     margin: float = 0.3         # m kept from boxes, the ground and the edges
     drone_margin: float = 0.4   # m kept from other drones

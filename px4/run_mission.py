@@ -571,7 +571,7 @@ class MissionRunner(Node):
 
         # A simulation that has stopped advancing would never reach the
         # simulated timeout above, so the run would hang forever. This is the
-        # only thing the wall clock decides.
+        # only deadline the wall clock decides.
         if self.wall_elapsed > self.wall_timeout:
             self.get_logger().error(
                 f"Wall-clock limit reached after {self.wall_elapsed:.0f} s "
@@ -600,7 +600,7 @@ class MissionRunner(Node):
         self.outcome = outcome
         # Tell the monitor the flight is over. Without this it keeps watching
         # while PX4, no longer receiving setpoints, drops out of offboard and
-        # descends, and it then reports a collision that has nothing to do
+        # flies home, and it then reports a collision that has nothing to do
         # with the mission.
         self.mission_done_pub.publish(Bool(data=True))
         self.write_results()

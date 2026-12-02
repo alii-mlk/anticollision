@@ -27,7 +27,7 @@ any machine with Python 3.
 
 Limitations (kept in sync with virtual_lidar.py / hit_monitor.py):
 obstacles are axis-aligned boxes, tall enough to intersect the flight
-altitude, and static.
+altitude.
 """
 
 import argparse

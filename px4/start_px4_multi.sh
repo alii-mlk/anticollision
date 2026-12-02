@@ -25,20 +25,15 @@ PX4_DIR="${PX4_DIR:-$HOME/px4/PX4-Autopilot}"
 HEADLESS="${HEADLESS:-1}"
 LOGDIR="$WORKDIR/logs"
 
-# Which PX4 SITL build to run.
+# Which PX4 SITL build to run. Every run of the thesis used the default build,
+# px4_sitl_default, with one to four drones. It runs PX4 in lockstep with
+# Gazebo, so the autopilot follows the simulated clock even when the machine
+# simulates more slowly than real time. PX4_BUILD can name another build in the
+# PX4 tree.
 #
-# The default build runs the simulation in lockstep: Gazebo only advances when
-# the autopilot says so. That is fine for one vehicle, but with three PX4
-# instances the physics has to stay in step with all of them, the estimators
-# start missing sensor data ("Accel #0 fail: TIMEOUT", "Attitude failure"),
-# and the drones fall out of the sky. PX4 has a nolockstep configuration for
-# this case:
-#
-#   cd ~/px4/PX4-Autopilot && make px4_sitl_nolockstep
-#   PX4_BUILD=px4_sitl_nolockstep ./start_px4_multi.sh --scenario <dir>
-#
-# Without lockstep the simulation runs in real time, and two runs of the same
-# scenario are no longer identical to the bit.
+# When three drones first failed to fly, the cause was the MAVLink system IDs
+# (see where MAVROS is started below), not the speed of the simulation. With
+# three drones flying, the simulation ran at 0.99 of real time.
 PX4_BUILD="${PX4_BUILD:-px4_sitl_default}"
 
 if [ "${1:-}" != "--scenario" ] || [ -z "${2:-}" ]; then
@@ -248,10 +243,10 @@ echo "Starting one MAVROS per drone ..."
 # MAVROS aborts with "Promise already satisfied". So each MAVROS is given its
 # own autopilot's system ID.
 #
-# The denied plugins are not used here, and they cost CPU: guided_target logs "PositionTargetGlobal failed because no origin" many
-# times per second, and waypoint, rallypoint and geofence keep asking the
-# autopilot for lists. Disabling them cut each MAVROS from about 65% of a core
-# to about 47%.
+# The denied plugins are not used here, and they cost CPU: guided_target logs
+# "PositionTargetGlobal failed because no origin" many times per second, and
+# waypoint, rallypoint and geofence keep asking the autopilot for lists.
+# Disabling them cut each MAVROS from about 65% of a core to about 47%.
 MAVROS_DENYLIST="${MAVROS_DENYLIST:-[guided_target,landing_target,waypoint,rallypoint,geofence]}"
 
 rm -f "$LOGDIR"/mavros_*.txt
@@ -279,8 +274,8 @@ done
 echo ""
 echo "Bridging Gazebo's clock into ROS ..."
 # The mission runner measures simulation time from /clock. Wall-clock time
-# cannot be used instead as soon as the machine cannot simulate every drone at
-# full speed, which is the case this script is for.
+# cannot be used instead, because the two differ as soon as the machine cannot
+# simulate every drone at full speed.
 ( source /opt/ros/jazzy/setup.bash &&
   ros2 run ros_gz_bridge parameter_bridge \
     "/clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock" ) \

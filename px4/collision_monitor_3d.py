@@ -6,9 +6,10 @@ counted and allowed to continue, so on contact this node disarms the vehicle
 through MAVROS. The drone drops where it was hit and stays there, which also
 leaves it as an obstacle for the other drones in the multi-drone phase.
 
-Obstacles in scenario.yaml are in Gazebo world coordinates, while MAVROS reports the drone in PX4's local frame, whose origin
-is the drone's spawn point. This node converts local to world by adding the
-drone's start position from the scenario:
+Obstacles in scenario.yaml are in Gazebo world coordinates, while MAVROS
+reports the drone in PX4's local frame, whose origin is the drone's spawn
+point. This node converts local to world by adding the drone's start position
+from the scenario:
 
     world = local + start
 
@@ -116,8 +117,8 @@ class CollisionMonitor3D(Node):
         self.destroyed_pub = self.create_publisher(
             Bool, f"/collision_monitor/drone{drone_id}/destroyed", 10)
         # Once the mission ends, stop judging collisions: PX4 leaves offboard
-        # and descends on its own, and anything it touches then is not a
-        # navigation failure.
+        # and flies home on its own (it climbs, returns and lands), and
+        # anything it touches then is not a navigation failure.
         self.create_subscription(
             Bool, f"/mission/drone{drone_id}/done", self.mission_done_cb, 10)
 

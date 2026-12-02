@@ -828,11 +828,11 @@ success, so nothing showed the failure.
   with three drones flying, Gazebo uses about 40% of one core and the
   simulation runs at 0.99 of real time.
 - If a machine cannot keep up, `sim_speed.py` measures the real time factor
-  and `set_sim_speed.py` slows Gazebo down to a speed the machine can hold. An
-  even slowdown does no harm, since simulated time, distances and collisions
-  stay the same and the run only takes longer. What breaks a run is a
-  simulator that falls behind unevenly, because the autopilot then thinks its
-  sensors have failed.
+  and `set_sim_speed.py` slows Gazebo down to a speed the machine can hold.
+  PX4 runs in lockstep with Gazebo (the default `px4_sitl_default` build),
+  and simulated time, distances and collisions are measured on Gazebo's
+  clock, so a slower simulation gives the same flights and only takes longer.
+  None of the reported runs needed `set_sim_speed.py`.
 
 ## Running stages 3 to 5: the policy
 

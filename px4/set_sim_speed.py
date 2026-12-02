@@ -1,18 +1,17 @@
 #!/usr/bin/env python3
 """Set the speed Gazebo aims to run PX4's SITL world at.
 
-A machine that cannot simulate k drones at full speed does not just run
-slower: Gazebo falls behind by an amount that varies from moment
-to moment, sensor messages arrive late and unevenly, and PX4 reports
-`Accel #0 fail: TIMEOUT`, loses its attitude estimate and drops the drone out
-of the sky. The flight fails for reasons that have nothing to do with
-navigation, and the run is useless.
-
+Gazebo normally aims for real time. A machine that cannot simulate k drones
+that fast falls behind by an amount that varies from moment to moment.
 Telling Gazebo to aim for a speed the machine can hold gives an evenly slowed
-simulation instead. The physics is the same, every drone has the same clock,
-and the run only takes longer in wall-clock time. Simulated
-time, distances, collisions and their ratio are all unaffected, so the results
-mean the same thing they would on a faster machine.
+simulation instead. Simulated time, distances, collisions and their ratio are
+all measured on Gazebo's clock, so they are unaffected, and the run only takes
+longer in wall-clock time.
+
+None of the runs of the thesis needed this. With one to four drones the VM ran
+at about 0.7 to 1.0 of real time without it (sim_speed.py measures this), and
+PX4 runs in lockstep with Gazebo, so a slower simulation does not starve the
+autopilot of sensor data. It is kept for a slower machine.
 
 This edits PX4's own world file, keeping the original alongside it. `reset`
 puts it back.

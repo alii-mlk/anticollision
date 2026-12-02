@@ -10,7 +10,7 @@ How it matches the PX4 stage, where the trained policy is evaluated:
                copied, so training and evaluation use the same generator.
                Given the same (n, seed) this builds the same scenario the
                Gazebo sweep flew.
-  sensing      rl/lidar.py, the same code that will run in Gazebo.
+  sensing      rl/lidar.py, the same code that runs in Gazebo.
   collisions   judged geometrically, with the closest-point distance that
                collision_monitor_3d.py uses: the drone is a sphere of radius
                0.35 m and touching a box ends the episode. The boxes therefore

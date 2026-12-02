@@ -169,8 +169,13 @@ def main():
               f"target=({tx:.1f},{ty:.1f},{tz:.1f}) "
               f"euclid={math.dist(d['start'], d['target']):.1f} m")
     print()
-    print(f"run it:   ./start_px4_sitl.sh --scenario {out}")
-    print(f"          ./spawn_obstacles.py --scenario {out}")
+    if args.k_drones == 1:
+        print(f"run it:   ./start_px4_sitl.sh --scenario {out}")
+        print(f"          ./spawn_obstacles.py --scenario {out}")
+    else:
+        print(f"run it:   ./start_px4_multi.sh --scenario {out}")
+        print(f"          ./spawn_obstacles.py --scenario {out}")
+        print(f"          ./run_multi_mission.py --scenario {out}")
 
 
 if __name__ == "__main__":

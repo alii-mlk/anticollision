@@ -95,8 +95,8 @@ the distance in the collision monitors, which compare live positions.
 The result in Gazebo matches what MuJoCo predicted for the 25 single-drone
 scenarios (`rl/evaluate.py`): MuJoCo said 23 of 25, Gazebo gave 24 of 25. The
 one Gazebo crash (n = 4, seed 2) is one of the two MuJoCo crashes. The other
-one (n = 20, seed 4) touched the obstacle in MuJoCo and missed it by less than
-a millimetre in Gazebo.
+one (n = 20, seed 4) touched the obstacle in MuJoCo and missed it by 5 mm
+(closest approach 0.005 m) in Gazebo.
 
 ## Costs
 

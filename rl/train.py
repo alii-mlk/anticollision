@@ -6,8 +6,8 @@ At regular intervals the current policy is flown, without exploration noise,
 on two fixed sets of mazes and scored on how many drones arrive and how many
 crash:
 
-  gazebo   the 25 single-drone scenarios of the Gazebo sweep, the ones the
-           policy will finally be compared on
+  gazebo   the 25 single-drone scenarios of the Gazebo sweep, which the
+           policy is also flown on in Gazebo
   heldout  mazes the policy never trains on, five obstacle counts with
            several seeds each
 

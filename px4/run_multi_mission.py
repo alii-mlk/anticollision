@@ -7,8 +7,8 @@ monitors and writes a summary with the metrics from the evaluation plan:
 number of collisions, summed Euclidean distance, summed travelled distance,
 their ratio, and the simulation time.
 
-Assumes the drones are already flying, i.e. start_px4_multi.sh has been run
-for the same scenario and the obstacles have been spawned.
+Assumes the stack is already running: start_px4_multi.sh has been run for the
+same scenario and the obstacles have been spawned.
 
 Usage:
   ./run_multi_mission.py --scenario scenarios3d/s11_n6_k2
