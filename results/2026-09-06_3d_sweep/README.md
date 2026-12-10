@@ -22,7 +22,8 @@ from 1.2 to 2.0 for k = 3, and the share of drones that reach their target
 falls, from 60% to 20% for k = 1.
 
 There are two ratio columns. `ratio` is over every drone, as in the
-evaluation plan, and it falls from 0.93 to 0.60 as n grows. This happens
+evaluation plan, and it falls as n grows (from 0.93 to 0.60 with one drone,
+from 1.10 to 0.70 with two and from 0.95 to 0.73 with three). This happens
 because a destroyed drone counts the distance it managed against the full
 distance it was asked to fly. `ratio+` is over the drones that arrive only,
 and it stays between 1.086 and 1.110 in all 15 configurations, because
@@ -35,9 +36,11 @@ CPU time depends on the number of drones and not on the number of obstacles:
 about 14, 32 and 51 seconds per run for k = 1, 2 and 3.
 
 Collisions between drones happen at n = 4, k = 3 (0.4 per run) and n = 8,
-k = 3 (0.2 per run) and nowhere else. With few obstacles the drones fly
-straighter and cross each other's paths more often. With many obstacles they
-are usually destroyed before they can meet.
+k = 3 (0.2 per run) and nowhere else. Both are the same mission (seed 5),
+where the paths of two drones cross: `drone0` touched another drone after
+flying about 18 m. The missions are the same at every n (see below), and with
+12, 16 and 20 obstacles `drone0` hit an obstacle after about 10 m, before it
+reached that point.
 
 The generator draws the start and target points from the seed before the
 obstacles, so the same seed gives the same missions at every n. The summed

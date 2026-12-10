@@ -20,19 +20,23 @@ How a command is checked
      early or late, the first path is checked with the hold 20% shorter and
      20% longer too.
   2. The command is safe if along all these paths the drone keeps at least
-     `margin` from every box, the ground and the edges of the area, and at
+     `margin` from every box and the ground, its centre stays at least
+     `margin` inside the edges and the ceiling of the area, and it keeps at
      least `drone_margin` from every other flying drone. Other drones are
-     assumed to keep their velocity. Distances are from the drone's sphere
-     (radius 0.35 m, as in collision_monitor_3d.py), so a margin of 0 would
-     mean touching.
+     assumed to keep their velocity. Distances to boxes, the ground and other
+     drones are from the drone's sphere (radius 0.35 m, as in
+     collision_monitor_3d.py), so a margin of 0 would mean touching; the edges
+     and the ceiling are checked from the drone's centre, because leaving the
+     area is judged on the centre.
   3. A safe command is sent unchanged. Otherwise the safe command whose
      velocity is closest to the policy's is sent. The commands tried are 266
      directions (24 headings at 11 elevations, plus straight up and down) at
      four speeds, the policy's own direction at those speeds, and hovering.
-  4. If no command is safe, which only happens when the drone is already
-     closer than the margin, the command that keeps it furthest from
+  4. If no command is safe, the command that keeps it furthest from
      everything is sent, and among equally good ones the one closest to the
-     policy's.
+     policy's. In the model this cannot happen with boxes, the ground or the
+     edges (see below), so it means that the drone did not move as the model
+     predicted, or that another drone did not keep its velocity.
 
 Why the drone does not touch a box, the ground or the edge of the area
 

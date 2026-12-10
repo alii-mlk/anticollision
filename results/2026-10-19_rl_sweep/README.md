@@ -49,7 +49,7 @@ It reproduces September: 72 of 75 runs have the same arrivals and the same
 collisions, the obstacle collisions are identical in all 15 configurations, and
 the totals are the same (74 of 150 drones reached). The three runs that differ
 are all seed 5 with two or three drones, and they differ only in drone to drone
-collisions, which depend on small timing differences in when each drone
+collisions, which can change with small timing differences in when each drone
 starts. The upgrade did not change the baseline.
 
 ## Result
@@ -100,18 +100,21 @@ one (n = 20, seed 4) touched the obstacle in MuJoCo and missed it by 5 mm
 
 ## Costs
 
-The missions take longer: about 30 s of simulated time instead of 11 to 12 s.
-This is mostly because of the speed and only a little because of the detours.
-The policy flies at the 1.04 m/s it was trained at, while PX4's position
-controller averaged 1.70 m/s on the same drones flying straight. The training
+The missions take longer: about 31 s of simulated time on average instead of
+about 11 s. This is mostly because of the speed and only a little because of
+the detours. The policy commands 1.04 m/s level, the speed it was trained at,
+and on the 74 drones that arrived both ways it averaged 0.77 m/s over the
+whole mission (takeoff included), while PX4's position controller averaged
+1.70 m/s on the same drones flying straight. The training
 speed came from calibrating the MuJoCo controller (`rl/check_env.py`). A
 faster policy should be possible, but it would have to be trained again.
 
 The controller's own CPU time (lidar plus network, every 0.15 s) is on
 average 3.1 to 3.9 s per mission with one drone and 13 to 20 s per run with
 three, depending on the number of obstacles, against about 1 s per drone for
-the straight-line mission node. The total CPU time per
-run is 2 to 3 times the baseline, mostly because the runs last longer. The
+the straight-line mission node. The CPU time of the simulator and the
+autopilots per run is 2 to 3 times the baseline (averaged per configuration),
+mostly because the runs last longer. The
 real time factor stayed between 0.94 and 1.00 in every run, so the VM kept up
 with three drones and their policies.
 
@@ -125,7 +128,7 @@ Destroyed drones by number of drones in the run:
 | 2 | 24/50 (48%) | 3/50 (6%) |
 | 3 | 37/75 (49%) | 11/75 (15%) |
 
-Flying straight, the crash rate does not depend on k. With the policy it rises
+Flying straight, the crash rate does not grow with k. With the policy it rises
 at k = 3. All 15 crashes are obstacle hits, at 4 to 7 m altitude, and none
 happened with another drone close by. Of the 14 crashes in runs with more than
 one drone, the nearest other drone in the 5 s before the crash was at least
@@ -137,7 +140,7 @@ first is that the k = 3 mazes are a different set of mazes: the generator
 places the obstacles after all k start and target points, so the same seed
 gives other obstacles for a different k. The second is that the policy was
 trained alone. In the k = 3 runs another drone (flying, landed or a wreck) was
-within the 10 m lidar range for 72% of the time in the air, which is an input the policy never saw in
+within the 10 m lidar range for about 73% of the time in the air, which is an input the policy never saw in
 training, even when the other drone is too far away to matter. Flying the
 k = 3 scenarios in MuJoCo with each drone alone would tell the two apart.
 

@@ -33,8 +33,8 @@ python rl/train.py --dynamics mujoco --drones 4 6 8 8 --neighbours 3 \
     --heldout-per-n 8 --name swarm_4
 ```
 
-It was chosen on 200 new mazes per drone count (`mujoco/large_compare_3.txt`,
-seeds from 200000), against the earlier many-drone policy without neighbour
+It was chosen on 200 new mazes with 1 and with 10 drones
+(`mujoco/large_compare_3.txt`, seeds from 200000), against the earlier many-drone policy without neighbour
 inputs and a second run that started from that policy. The second run did
 equally well there. This one was kept because it is one training run from
 scratch and needs no checkpoint picking. The results below come from other
@@ -55,8 +55,8 @@ From `mujoco/large_swarm_scaling.txt` and `large_swarm_scaling_2.txt`:
 | hit another drone | 804 | 740 | 0 |
 
 Share of drones that arrived, with the 95% interval. With the final policy no
-drone hit another one in 13,600 flights, so the rate is at most about 0.03%
-per flight (95% upper bound). The share that arrives no longer falls as drones
+drone hit another one in 13,600 flights, so the rate is at most 0.028% per
+flight (the upper end of the 95% Wilson interval). The share that arrives no longer falls as drones
 are added. What is left are crashes, 3 to 6% of the flights, and under 1%
 timeouts.
 
@@ -66,9 +66,11 @@ evaluation sets, which together flattered it.
 
 `mujoco/check_swarm_swarm_4.txt`: the many-drone simulator flies one drone the
 same as the one-drone environment, the drones in one process do not affect
-each other, and the neighbour inputs agree with hand-worked cases.
-`mujoco/evaluate_swarm_4.txt`: what the policy sees in Gazebo is the same as
-in training, to the last digit, with one drone and with four.
+each other, and the neighbour inputs agree with simple cases whose answers
+are known and with 500 random pairs.
+`mujoco/evaluate_swarm_4.txt`: the code that builds the policy's inputs in
+Gazebo gives the same inputs as the training environment, to the last digit,
+with one drone and with four (checked by flying it in MuJoCo).
 `mujoco/check_swarm_mujoco_1.txt`: the same checks with the October policy,
 which reaches 23, 47 and 64 drones for 1, 2 and 3 drones in MuJoCo whether
 the drones fly together or each alone, against 24, 47 and 64 in Gazebo.
@@ -105,13 +107,16 @@ drone (`results/2026-11-21_safety_layer/`): the same outcome for 240 of the
 
 ### Path, time and clearance
 
-The detours grow with the number of obstacles: the distance flown over the
-straight line is 1.15 with 4 obstacles and 1.27 with 20 (standard deviation
-0.06 and 0.13). On the drones that arrive anyway, flying straight or with the
-policy (1 to 3 drones), the policy flies 6.7% more distance (standard
-deviation 6.2) and takes 15 s longer (standard deviation 3.4). Most of that is speed: the policy
-flies at the 1.04 m/s it was trained at, while PX4's own position control
-averaged 1.7 m/s.
+The detours grow with the number of obstacles: with 1 to 3 drones, the
+distance flown over the straight line is 1.15 with 4 obstacles and 1.27 with
+20 (standard deviation 0.06 and 0.13). On the drones that arrive anyway,
+flying straight or with the policy (1 to 3 drones), the policy flies 6.7% of
+the straight-line distance more (standard deviation 6.2) and takes 15 s longer
+(standard deviation 3.4). Most of that is speed: the policy
+commands 1.04 m/s level, the speed it was trained at, and on the 74 drones
+that arrived both ways it averaged 0.78 m/s over the whole mission (takeoff
+included), while PX4's own position control averaged 1.70 m/s on the same
+drones.
 
 On the 74 drones that arrived with all three controllers, the median closest
 approach to an obstacle was 1.65 m flying straight, 1.96 m with the October
@@ -138,14 +143,14 @@ when its clock started (`sim_start`), so later runs give the exact value.
 ## Costs
 
 Processor time of the simulator, PX4 and MAVROS, in cores busy: 0.83, 1.73,
-2.61 and 3.43 for 1 to 4 drones with the final policy, about the same as
-flying straight. The mission node with the policy (lidar and network) uses 12%
+2.61 and 3.43 for 1 to 4 drones with the final policy, against 0.81, 1.69,
+2.62 and 3.77 flying straight. The mission node with the policy (lidar and network) uses 12%
 of a core with one drone and 25% per drone with four, against 8 to 13% flying
 straight. In these runs the policy decided every 0.15 s and not every 0.104 s
 as in training: the node only checked on its 20 Hz timer, so a decision
 waited for every third tick. This was found and fixed in stage 5, where the
-policy decides 44% more often and its node uses about a quarter more
-processor time.
+policy decides 44% more often and its node uses 27 to 35% more processor
+time.
 
 Memory, measured on 2026-11-16 in `ram_straight/` and `ram_policy/` (one run
 per obstacle count, averaged), in MB:

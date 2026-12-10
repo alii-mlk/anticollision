@@ -7,7 +7,7 @@ safety layer timed out, and for five of them the layer had not changed a
 single command: they were the policy's own dead ends, not the layer's. The
 layer adds a few of its own, where a gap is narrower than it allows (two
 drone radii plus two margins, 1.30 m with the defaults); in Gazebo one drone
-met a 1.18 m gap in three mazes.
+met a 1.17 m gap in three mazes.
 
 A drone that has not come PROGRESS metres closer to its target for
 STUCK_AFTER seconds goes over the obstacles instead, the way the recoveries of

@@ -4,7 +4,8 @@ I wrote this after the PX4 SITL and the MAVLink bridge were working, and
 before building the 3D evaluation on top of them. The plan was to use "the
 PX4 3D navigation system", so I first checked what that is today.
 
-Checked in July 2026 against the current PX4 documentation and repositories.
+Checked in July 2026 against the current PX4 documentation and repositories,
+and checked again in December 2026.
 
 ## What I found
 
@@ -37,21 +38,26 @@ anymore either.
 ### 3. PX4 still has Collision Prevention, but it is 2D
 
 Collision Prevention is part of current PX4. It keeps a map of obstacle
-distances in sectors around the vehicle (36 or 72 depending on the version)
-and slows or stops the vehicle before it reaches an obstacle. The obstacle
+distances in sectors around the vehicle (the documentation says 36 sectors in
+one place and 72 in another) and slows or stops the vehicle before it reaches
+an obstacle. The obstacle
 data comes from supported rangefinders or from a companion computer through
 the MAVLink OBSTACLE_DISTANCE message.
 
 It has two limits for this project. It only works in the horizontal plane, so
-it does not do 3D avoidance, and it only works in Position mode, not in
-autonomous or offboard flight. It brakes before an obstacle but does not plan
-a path around it.
+it does not do 3D avoidance, and the documentation only lists Position mode
+(acceleration based) for multicopters, so it is not available in missions or
+offboard flight. It brakes before an obstacle and can turn the commanded
+direction by a small angle (`CP_GUIDE_ANG`), but it does not plan a path
+around it.
 
 ## What this means for the plan
 
-PX4 has no maintained 3D path planner to switch to. What PX4 recommends now
-is to plan on the companion computer in ROS 2 and let PX4 execute the
-setpoints in offboard mode, which is the setup I already had working.
+PX4 has no maintained 3D path planner to switch to. The PX4 documentation now
+points to ROS 2 on the companion computer instead (its example is the PX4 ROS 2
+Interface Library, which can replace PX4 flight modes with modes written in
+ROS 2). Planning in ROS 2 and letting PX4 execute the setpoints in offboard
+mode follows the same idea, and it is the setup I already had working.
 
 That setup already works from start to end. Through MAVROS the drone arms,
 takes off and flies to any 3D target with position setpoints sent at 20 Hz
@@ -64,7 +70,7 @@ Options I considered:
 |---|---|
 | Port PX4-Avoidance to ROS 2 | Archived ROS 1 code, a lot of work, not the thesis topic |
 | Use PX4 Collision Prevention as the avoidance system | Horizontal only and Position mode only, so it cannot be used for a 3D evaluation |
-| Plan in ROS 2, execute through PX4 offboard setpoints | Works now, is what PX4 recommends, and is already tested |
+| Plan in ROS 2, execute through PX4 offboard setpoints | Works now, follows the ROS 2 direction the PX4 documentation points to, and is already tested |
 
 So I kept PX4 and MAVLink, as the professor asked, because they give a
 realistic drone model, the standard protocol and support for several

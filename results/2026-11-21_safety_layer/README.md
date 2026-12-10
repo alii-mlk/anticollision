@@ -15,12 +15,14 @@ The policy was trained to decide every 0.104 s. In Gazebo the mission node
 only checked whether a decision was due on its 20 Hz setpoint timer, and asked
 for "at least 0.104 s since the last one", so each decision waited for the
 third tick: in all the policy runs of stages 3 and 4 the policy decided about
-every 0.15 s (149 drones of the November sweep, 0.148 to 0.154 s; the October
-sweep the same; 0.13 to 0.15 s with 4 drones, where the simulation ran slower
-than real time and a tick held less simulated time). Now `px4/run_mission.py` checks 100 times a second on a fixed grid
-of 0.104 s of simulated time and sends the new command at once. Every run since
-has a decision period of 0.1042 s (`gazebo/timing_test/` is the first one; the
-period is also in every `drones.csv`).
+every 0.15 s (all 150 drones of the November sweep, 0.148 to 0.154 s; 0.13 to
+0.15 s in the October sweep and with 4 drones, where the simulation ran slower
+than real time and a tick held less simulated time; estimated from the
+simulated time and the decision count in each drone's `mission.log`). Now
+`px4/run_mission.py` checks 100 times a second on a fixed grid of 0.104 s of
+simulated time and sends the new command at once. Since then almost every
+drone decides every 0.1042 s, and none slower than every 0.1058 s
+(`gazebo/timing_test/` is the first run; the period is in every `drones.csv`).
 
 The timing was not what made the two simulators differ. Flown in MuJoCo with a
 decision every 0.146 s, the closest it can get to 0.15 s, the policy crashed
@@ -29,9 +31,10 @@ decision every 0.146 s, the closest it can get to 0.15 s, the policy crashed
 and `../2026-11-15_swarm_sweep/mujoco/large_swarm_scaling_2.txt`).
 
 Deciding 44% more often costs processor time: the mission node with the policy
-went from about 20 to 25% of a core per drone with 1 to 3 drones and from 25 to
-32% with 4. With 4 drones the simulation then ran at 0.85 to 0.92 of real
-time instead of about 0.92. PX4 runs in lockstep with Gazebo (the default
+went from 12, 16 and 22% of a core per drone with 1, 2 and 3 drones to 15, 22
+and 29%, and from 25 to 32% with 4. With 4 drones the simulation then ran at
+0.83 to 0.90 of real time on average (the three runs with the new timing)
+instead of 0.92. PX4 runs in lockstep with Gazebo (the default
 `px4_sitl_default` build), so the flights are the same, they only take longer
 on the clock.
 
@@ -47,10 +50,10 @@ was compared with itself (`rl/compare_simulators.py`):
 | decision every 0.104 s (`mujoco/compare_fixed_timing.txt`) | 241 of 250 | 7 | 2 | 0.18 |
 
 So on the same scenarios the two simulators agree on 96% of the drones, and the
-split of the others between the two columns is what chance would give. Of the
-7 drones that arrived only in Gazebo, 6 passed a box with 1 to 17 cm to spare
-there: near misses in Gazebo that MuJoCo's slightly different drone turns into
-touches. Both drones follow the commanded velocity about equally well: one
+split of the others between the two columns is consistent with chance
+(McNemar p = 0.18). Of the 7 drones that arrived only in Gazebo, 6 passed a box
+with 1 to 17 cm to spare there: near misses in Gazebo that became touches in
+MuJoCo, whose drone moves slightly differently. Both drones follow the commanded velocity about equally well: one
 second ahead, 95% of the positions are within 0.46 m of where the commands
 alone would put them in MuJoCo and within 0.44 to 0.46 m in Gazebo.
 
@@ -70,13 +73,17 @@ command until the next decision and then brakes, and if it flies it for a
 look-ahead of 0.5 s and then brakes. The prediction uses a first-order model
 of how the drone follows a velocity command (the drone's velocity moves
 towards the command with a time constant, the lag, 0.4 s). The command is
-sent unchanged if along these paths the drone keeps 0.30 m from every box, the
-ground and the edges of the area, and 0.40 m from every other flying drone
-(assumed to keep its velocity). Otherwise the safe command with the velocity
-closest to the policy's is sent, chosen from 266 directions at four speeds,
-the policy's own direction, and hovering. If none is safe, which only happens
-when the drone is already closer than the margin, the one that keeps it
-furthest from everything is sent. The settings are in `shield_settings.json`.
+sent unchanged if along these paths the drone keeps 0.30 m from every box and
+the ground (measured from its body, a sphere of radius 0.35 m), its centre
+stays 0.30 m inside the edges and the ceiling of the area, and it keeps 0.40 m
+from every other flying drone (body to body, so 1.10 m centre to centre; the
+other drones are assumed to keep their velocity). Otherwise the safe command
+with the velocity closest to the policy's is sent, chosen from 266 directions
+at four speeds, the policy's own direction, and hovering. If none is safe, the
+one that keeps it furthest from everything is sent. In the model this cannot
+happen with boxes, the ground or the edges (next paragraph), so it means that
+the drone did not move as the model predicted, or that another drone did not
+keep its velocity. The settings are in `shield_settings.json`.
 
 Why it does not touch a box, in the model: hovering is braking now, and every
 command sent was checked so that braking at the next decision keeps the
@@ -88,7 +95,7 @@ measured result.
 
 `checks/check_shield_final.txt` (`rl/check_shield.py`):
 
-1. 12 situations with answers worked out by hand: a wall at two distances, a
+1. 12 simple situations with known answers: a wall at three distances, a
    box beside the path, the ground, the edge of the area, a drone coming head
    on, a drone already too close, a drone boxed in. All as expected.
 2. The guarantee in the model: 120 flights with three made-up pilots, one of
@@ -115,15 +122,15 @@ tried had 0 crashes and 1 to 3 timeouts, and all scores were within 0.01 of
 each other, so
 there was nothing for the method to climb and the run was stopped. The
 defaults were kept. On ordinary mazes they are about as good as these four
-numbers can be, and the remaining failures were of a kind the settings cannot
-fix (next section).
+numbers can be, and most of the remaining failures were of a kind the settings
+cannot fix (next section).
 
 ## The recovery
 
 To see where the layer still failed, the policy flew 120 mazes each with 2, 4
 and 8 drones of the tuning block, with and without the layer
-(`mujoco/large_mine_400000.txt`): 56 crashes without it, none with it, but 9
-timeouts. For 5 of those 9 drones the layer had not changed a single command:
+(`mujoco/large_mine_400000.txt`): 62 crashes without it (56 into boxes, 4 out
+of the area, and 2 drones touching each other), none with it, but 9 timeouts. For 5 of those 9 drones the layer had not changed a single command:
 they were the policy's own dead ends, a drone going back and forth behind a box
 until its time ran out. The layer adds a few of its own where a gap is
 narrower than it allows (1.30 m with the defaults).
@@ -141,8 +148,8 @@ Before the full tests it was tried on the hard cases:
 
 - the tuning block again (`mujoco/large_mine_400000_recovery.txt`): 1,680 of
   1,680 flights arrived, 29 needed the recovery;
-- every maze of the final test block where any drone of any earlier
-  evaluation did not arrive (`mujoco/large_hard_300000_recovery.txt`, 819
+- every maze of the final test block where any drone did not arrive with the
+  policy alone or with the layer (`mujoco/large_hard_300000_recovery.txt`, 819
   mazes, 5,334 flights): all arrived, 253 needed the recovery;
 - in Gazebo, the 19 runs that ever had a crash, a timeout or a difference
   between the simulators (`gazebo/hard_runs/`): 63 of 63 drones arrived, 6
@@ -177,8 +184,8 @@ MuJoCo, the 13,600 flights of the final evaluation (400 mazes for each of 1,
 | with the layer and the recovery | 100% | 0 | 0 |
 
 The last row holds for every number of drones. With no failure in 13,600
-flights the rate of crashes, and of timeouts, is at most 0.028% per flight (95%
-upper bound). Flight by flight, every flight that crashed or timed out with
+flights the rate of crashes, and of timeouts, is at most 0.028% per flight (the
+upper end of the 95% Wilson interval). Flight by flight, every flight that crashed or timed out with
 the policy alone or with the layer alone arrives with the layer and the
 recovery. The same flights in this run and in the run on the hard mazes are
 identical to the last decision: the simulation is deterministic, so the
@@ -187,8 +194,9 @@ results can be repeated exactly.
 What it costs a drone that arrives with all three controllers (Table 20): in
 MuJoCo the mean flight time is 19.43 s with the policy alone, 19.48 s with the
 layer and 19.50 s with the layer and the recovery, and the path ratio 1.151,
-1.153 and 1.155; in Gazebo the mean times differ by less than 0.3 s. The layer
-replaces about 1% of the commands. The recovery was needed in 2.3% of the
+1.153 and 1.155; in Gazebo the mean times differ by less than 0.3 s. In MuJoCo
+the layer changed 1.45% of the commands and replaced another 0.27% with
+hovering (1.24% and 0.02% with the recovery). The recovery was needed in 2.3% of the
 MuJoCo flights and by 6 of the 250 Gazebo drones, which arrived after 35 to
 50 s; the longest MuJoCo flight took 56 s. Memory is the same with and without the layer (960,
 1,682, 2,528 and 3,515 MB for 1 to 4 drones), and the mission node's
@@ -214,7 +222,7 @@ mazes are the ones with many boxes, so they are harder than the others, not
 easier: the policy alone arrives in 90.7% and 92.6% of their flights against
 95.6% and 96.9% in the mazes that were not redrawn.
 
-| drones | controller | flights | arrived | crashed | hit drone | timed out | recovery used |
+| drones | controller | flights | arrived | crashed (all) | of these, into a drone | timed out | recovery used |
 |---|---|---:|---:|---:|---:|---:|---:|
 | 15 | final policy | 6,000 | 95.2% | 270 | 10 | 19 | |
 | 15 | with layer | 6,000 | 99.3% | 0 | 0 | 41 | |
@@ -235,9 +243,10 @@ easier: the policy alone arrives in 90.7% and 92.6% of their flights against
 - With the layer there was no contact and no crash, and with the recovery
   every one of the 14,000 flights arrived. Together with the final evaluation
   that is 27,600 MuJoCo flights without a crash, so the crash rate is at most
-  0.014% per flight (95% upper bound; 0.027% for these 14,000 alone).
+  0.014% per flight (upper end of the 95% Wilson interval; 0.027% for these
+  14,000 alone).
 - The layer works harder: it changed 1.9% and 2.2% of the commands (with the
-  recovery 1.7% and 2.0%) against 1.2 to 1.5% with up to 10 drones, and it
+  recovery 1.7% and 2.0%) against 1.45% (1.24%) with up to 10 drones, and it
   found no safe command 2,813 and 5,918 times, where it keeps the command with
   the most room. The closest any drone came to anything was 0.13 m with 15
   drones and 0.17 m with 20 (0.21 m with up to 10), less than the margin but
@@ -252,14 +261,16 @@ The two runs took 44 and 34 minutes in the VM.
   with 4 drones in Gazebo) is larger than the 0.30 m margin. So in Gazebo and
   in MuJoCo the absence of crashes is a measured result, not a proof.
 - One near miss: in the final sweep one drone (scenario n16, 4 drones, seed 4,
-  drone 3) came within 0.078 m of a box; the next lowest was 0.19 m. It was in
-  a corridor 1.65 m wide, where the layer has only a 35 cm band in which it
-  keeps the margin on both sides, and the layer had to reverse it several
-  times. In one reversal PX4 kept the drone moving the old way for 0.4 s after
-  the new command, much longer than the model expects (probably its own
-  smoothing of sharp setpoint changes), and that moment is the 0.68 m error
-  above. Then the recovery climbed it out and it arrived
-  (`examples/n16_k4_s4/`).
+  `drone3`, the fourth drone) came within 0.078 m of a box; the next lowest was
+  0.19 m, the same drone with 20 boxes. It was in a corridor 1.65 m wide, where
+  the layer has only a 35 cm band in which it keeps the margin on both sides,
+  and the layer reversed it three times. After the last reversal the drone
+  kept moving towards the box at about 0.8 m/s for 0.4 s, where the model
+  expects it to have turned by then. The logs do not show why (one possibility
+  is that PX4 smooths sharp setpoint changes). Right after the closest point it
+  also followed the new command late, the other way, and that is the 0.68 m
+  error above, away from the box. Then the recovery climbed it out and it
+  arrived (`examples/n16_k4_s4/`).
 - Between drones nothing is guaranteed: the other drones are assumed to keep
   their velocity, and they broadcast position and velocity to each other.
 - The recovery relies on two properties of these mazes: boxes stand on the
@@ -291,7 +302,7 @@ The two runs took 44 and 34 minutes in the VM.
 | `mujoco/compare_*` | the Gazebo scenarios flown again in MuJoCo, drone by drone |
 | `checks/` | `rl/check_shield.py` before the first night and at the end, and the output of the steps after the two long Gazebo runs |
 | `es/` | the evolution strategy run: one row per iteration, every setting tried, the settings of the run |
-| `examples/n8_k4_s4/` | the stuck drone (drone 3) flown three ways: crashed, held at the gap, climbed over; for figure 10 |
+| `examples/n8_k4_s4/` | the stuck drone (`drone3`, the fourth drone) flown three ways: crashed, held at the gap, climbed over; for figure 10 |
 | `examples/n16_k4_s4/` | the near miss |
 | `shield_settings.json` | the settings of the layer used in all runs |
 

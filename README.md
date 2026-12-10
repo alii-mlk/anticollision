@@ -81,9 +81,10 @@ tune_shield.py
 - Static obstacles: 48 of 48 random runs reached the goal without touching an
   obstacle, with 1 to 10 obstacles. Navigation time and detour grow a little
   with the number of obstacles (`results/2026-07-17_static_sweep/`).
-- Moving obstacles: the collisions grow quickly with the obstacle speed. The
-  total number of hits goes from 1 to 73 (8 runs per speed) between 0.2 and
-  2.0 m/s, and the navigation time doubles. From about 0.8 m/s on the
+- Moving obstacles: the collisions grow with the obstacle speed, though not at
+  every step. The total number of hits goes from 1 to 73 (8 runs per speed)
+  between 0.2 and 2.0 m/s, and the navigation time doubles. From about
+  0.8 m/s on the
   obstacles are faster than the drone (`results/2026-07-20_speed_sweep/`).
   Nav2 only reacts to where the obstacles are now, so it cannot keep up.
 
@@ -102,7 +103,8 @@ PX4 has no maintained 3D path planner. The PX4-Avoidance package is archived
 and only works with ROS 1, the path planning interface was withdrawn, and the
 built-in Collision Prevention is horizontal and only works in Position mode.
 So the planning runs on the ROS 2 side and PX4 executes the setpoints, which
-is also what PX4 recommends now. Details and sources are in
+follows the direction the PX4 documentation points to now (ROS 2 on the
+companion computer). Details and sources are in
 `px4/FEASIBILITY_3D_NAVIGATION.md`. Because there was nothing to install, the
 drones in this stage fly straight at their targets, and the sweep is the
 baseline without avoidance.
@@ -121,9 +123,11 @@ Sweep (n in {4, 8, 12, 16, 20}, k in {1, 2, 3}, 5 seeds each, 75 runs,
 - CPU time depends on the number of drones and not on the number of
   obstacles: about 14 s, 32 s and 51 s per run for k = 1, 2 and 3.
 
-Drones also collide with each other, more often with few obstacles (0.4 per
-run at n = 4, k = 3), because then they fly straighter and cross each other's
-paths more.
+Drones also collided with each other, only at n = 4 and n = 8 with k = 3
+(0.4 and 0.2 per run), both times in the same mission (seed 5). The missions
+are the same at every n (see below): with 12 or more obstacles, `drone0` hit
+an obstacle after about 10 m, before reaching the point where it met the other
+drone (after about 18 m).
 
 The same seed gives the same start and target points at every n, so the
 summed Euclidean distance is the same down each k column (21.5, 37.6 and
@@ -142,8 +146,9 @@ obstacle boxes, the ground and the other drones), so the network sees the
 same scan in both simulators. The output is a direction instead of motor
 commands, and each simulator's own controller turns it into flight. Flying
 straight, the MuJoCo environment gives the same outcome as Gazebo on all 25
-single-drone scenarios of the stage 2 sweep, and the input built during a
-Gazebo flight is the same as in training.
+single-drone scenarios of the stage 2 sweep, and the code that builds the
+input in Gazebo gives the same input as in training (checked by flying it in
+MuJoCo).
 
 Sweep (the same 75 scenarios as stage 2, both arms flown on 2026-10-19,
 `results/2026-10-19_rl_sweep/`):
@@ -156,8 +161,9 @@ Sweep (the same 75 scenarios as stage 2, both arms flown on 2026-10-19,
 - No collisions between drones with the policy (3 flying straight), and no
   two drones closer than 1.97 m. This is a lower bound, see the results
   README.
-- Costs: missions take about 30 s instead of 12 s (the policy flies at the
-  1.04 m/s it was trained at). With one drone the mission node uses about
+- Costs: missions take about 31 s instead of about 11 s (the policy commands
+  1.04 m/s, the speed it was trained at, and averaged 0.77 m/s over a mission,
+  against 1.70 m/s flying straight). With one drone the mission node uses about
   3.6 s of CPU time per mission with the network, against 0.9 s flying
   straight.
 - Limitations: more drones crash with more drones in the run (4%, 6% and 15%
@@ -192,7 +198,9 @@ obstacles and to other drones. Details are in
 - Costs: memory 963 MB with one drone and 3,511 MB with four (621 and 2,482
   flying straight), most of the difference in the mission nodes, which each
   load PyTorch. The simulator side uses about the same processor time as
-  flying straight. Four drones is the most the VM can simulate at full speed.
+  flying straight with 1 to 3 drones, and less with 4 (3.43 against 3.77
+  cores). Four drones is the most the VM can simulate close to real time
+  (0.88 to 0.94 with the policy; five drones ran at 0.5 to 0.6).
 
 ### Stage 5: a safety layer and a recovery
 
@@ -201,17 +209,20 @@ why Gazebo and MuJoCo give different results. Details are in
 `results/2026-11-21_safety_layer/README.md`.
 
 - The policy decided every 0.15 s in Gazebo instead of every 0.104 s as in
-  training (the mission node only checked on its 20 Hz timer). Fixed; it made
-  no difference to the results.
+  training (the mission node only checked on its 20 Hz timer). Fixed; the
+  results barely changed (in MuJoCo the crash rates at 0.146 s and at
+  0.104 s are within 0.6 percentage points of each other).
 - Gazebo against MuJoCo: the 250 drones of the Gazebo scenarios flown again in
-  MuJoCo have the same outcome in 241 cases. The drones that differ pass a
-  box within centimetres in one simulator, and the Gazebo sets are small.
+  MuJoCo have the same outcome in 241 cases. Most of the drones that differ
+  pass a box within centimetres in one simulator, and the Gazebo sets are
+  small.
 - The safety layer (`rl/shield.py`) predicts, for every command, where the
   drone goes if it flies it and then brakes, and replaces it when the drone
-  would come within 0.30 m of an obstacle or 0.40 m of another drone. In its
-  model of the drone this guarantees that it never touches an obstacle.
-- The recovery (`rl/recovery.py`): a drone that has not come closer to its
-  target for 8 s climbs over the boxes, flies level and descends onto its
+  would come within 0.30 m of an obstacle or 0.40 m of another drone
+  (measured from the drone's body). In its model of the drone this
+  guarantees that it never touches an obstacle.
+- The recovery (`rl/recovery.py`): a drone that has not come 0.5 m closer to
+  its target for 8 s climbs over the boxes, flies level and descends onto its
   target, still through the layer.
 - Final tests with both: in MuJoCo all 13,600 flights arrived (the policy
   alone: 95.2%, 589 crashes), in Gazebo all 150 drones of the 75 scenarios and
@@ -366,7 +377,8 @@ rl/                           STAGES 3 TO 5: the policy, the safety layer, the r
                               --fix reinstalls damaged packages (needed after a full disk)
   lidar.py                    the 3D lidar: 82 rays against boxes, ground and other drones,
                               the same code in training and in Gazebo
-  test_lidar.py               distances worked out by hand, and a check on random mazes
+  test_lidar.py               simple scenes with known distances, and a geometric check
+                              on random mazes
   env.py                      the training environment with one drone: random maze, MuJoCo
                               or point-mass flight, reward, collisions
   check_env.py                checks env.py, measures the flight speeds, and compares
@@ -393,7 +405,7 @@ rl/                           STAGES 3 TO 5: the policy, the safety layer, the r
                               when the drone could not stop in time (stage 5)
   recovery.py                 a stuck drone climbs over the boxes, flies level and
                               descends onto its target (stage 5)
-  check_shield.py             cases worked out by hand, the guarantee in the model, the
+  check_shield.py             simple cases with known answers, the guarantee in the model, the
                               model against real flights, the layer on the Gazebo
                               scenarios
   tune_shield.py              the evolution strategy for the layer's four settings
@@ -513,9 +525,10 @@ windows. For every (N, seed) it generates the scenario, starts Gazebo, the
 bridges, the lidar, the hit monitor and Nav2, waits until they are ready,
 arms the drone, sends the goal with a time limit, saves everything under
 `runs/batch_<time>/n<N>_s<seed>/`, stops it all and goes on. A failed run is
-recorded (`STACK_FAIL`, `NAV2_FAIL` or `TIMEOUT`) and the batch continues. A
-run takes about 1.5 to 2.5 minutes on the VM, so the default sweep (30 runs)
-takes about an hour.
+recorded (`ABORTED`, `TIMEOUT`, `STACK_FAIL` or `NAV2_FAIL`) and the batch
+continues. In the July sweeps a run took about 1 minute on the VM with static
+obstacles and 1 to 1.7 minutes with moving ones, so the default sweep (30
+runs) takes about half an hour.
 
 ```bash
 python3 compute_metrics.py runs/batch_<time>
@@ -553,10 +566,11 @@ contact that already exists when navigation starts is not counted.
 Result (N = 6, 8 seeds per speed, `results/2026-07-20_speed_sweep/`): the goal
 is always reached in the end, because runs are not stopped on contact, but
 the hits go from 1 to 73 between 0.2 and 2.0 m/s (about 9 per flight at the
-highest speed), the navigation time from 32 to 71 s, and the path becomes
-almost twice the straight line. The drone flies at about 0.6 to 0.7 m/s, so
-from about 0.8 m/s on the obstacles are faster than the drone and Nav2's
-replanning cannot keep up.
+highest speed), the navigation time from 32 to 71 s, and the path becomes up
+to almost twice the straight line (on average 1.97 times at 1.6 m/s, 1.81 at
+2.0 m/s). The drone's top speed is 0.6 to 0.7 m/s (its average speed over a
+flight was 0.27 to 0.54 m/s), so from about 0.8 m/s on the
+obstacles are faster than the drone and Nav2's replanning cannot keep up.
 
 ### Watching a run
 
@@ -996,8 +1010,9 @@ python results/make_figures.py
   setpoint timer, so the policy decided every 0.15 s in Gazebo instead of the
   0.104 s it was trained with. Since then a 100 Hz timer keeps the decisions on
   a 0.104 s grid of simulated time, and every `mission.yaml` records the
-  measured `decision_period`. Flown in MuJoCo at 0.146 s the policy does as
-  well as at 0.104 s, so the earlier results are not affected.
+  measured `decision_period`. Flown in MuJoCo at 0.146 s the policy does about
+  as well as at 0.104 s (crash rates within 0.6 percentage points), so the
+  earlier results are hardly affected.
 - The stage 3 policy was trained with one drone and static obstacles, so it
   only met other drones in Gazebo. That was one of two possible reasons why
   more drones crash at k = 3 (the other is that the k = 3 mazes are a
