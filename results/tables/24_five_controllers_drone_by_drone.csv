@@ -1,0 +1,22 @@
+comparison,drones,flights,saved,lost,McNemar p,scenarios,mean gain,std
+flying straight -> single-drone policy,1 to 3,150,60,1,0.0000,75,42.4,39.8
+flying straight -> single-drone policy,4,100,40,1,0.0000,25,39.0,17.8
+flying straight -> single-drone policy,all,250,100,2,0.0000,100,41.6,35.6
+single-drone policy -> final policy,1 to 3,150,15,1,0.0005,75,8.7,22.2
+single-drone policy -> final policy,4,100,9,5,0.4240,25,4.0,17.2
+single-drone policy -> final policy,all,250,24,6,0.0014,100,7.5,21.0
+flying straight -> final policy,1 to 3,150,73,0,0.0000,75,51.1,40.1
+flying straight -> final policy,4,100,43,0,0.0000,25,43.0,17.0
+flying straight -> final policy,all,250,116,0,0.0000,100,49.1,35.8
+final policy -> with safety layer,1 to 3,150,2,0,0.5000,75,0.9,5.4
+final policy -> with safety layer,4,100,5,0,0.0625,25,5.0,10.2
+final policy -> with safety layer,all,250,7,0,0.0156,100,1.9,7.1
+with safety layer -> full system,1 to 3,150,1,0,1.0000,75,0.4,3.8
+with safety layer -> full system,4,100,3,0,0.2500,25,3.0,8.3
+with safety layer -> full system,all,250,4,0,0.1250,100,1.1,5.4
+final policy -> full system,1 to 3,150,3,0,0.2500,75,1.3,6.6
+final policy -> full system,4,100,8,0,0.0078,25,8.0,13.9
+final policy -> full system,all,250,11,0,0.0010,100,3.0,9.4
+flying straight -> full system,1 to 3,150,76,0,0.0000,75,52.4,40.8
+flying straight -> full system,4,100,51,0,0.0000,25,51.0,23.4
+flying straight -> full system,all,250,127,0,0.0000,100,52.1,37.1

@@ -42,8 +42,9 @@ class OffboardGoto(Node):
         self.tolerance = tolerance
         self.timeout = timeout
 
-        # MAVROS publishes state with BEST_EFFORT/volatile; match it or the
-        # subscription silently receives nothing.
+        # MAVROS publishes its position topics best effort (sensor QoS) and
+        # its state reliable. A best-effort subscription receives both; a
+        # reliable one would silently receive nothing from the position topics.
         sensor_qos = QoSProfile(
             reliability=ReliabilityPolicy.BEST_EFFORT,
             history=HistoryPolicy.KEEP_LAST,

@@ -1,0 +1,4 @@
+batch_20261019_132454_policy: 150 drones, 1 problems, lowest after the climb -0.49 m above the ground (n20_k3_s1 drone2, 18.5 s)
+    n20_k3_s1 drone2: touched the ground at 18.1 s (outcome: reached)
+
+150 drones checked, 1 problems

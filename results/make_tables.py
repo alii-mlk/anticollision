@@ -31,6 +31,10 @@ with the decision timing fixed on 2026-11-19, the final policy alone, the
 policy with the safety layer of rl/shield.py, and the policy with the layer
 and the recovery of rl/recovery.py.
 
+The last three tables put the five controllers of the thesis side by side. The
+Gazebo runs of every policy in them have the fixed timing, so the policy
+trained alone is the one flown again on 2026-12-10, not the October sweep.
+
 Plain Python without packages, so it runs on any machine.
 
 Usage:  python3 results/make_tables.py
@@ -40,12 +44,14 @@ import csv
 import gzip
 import math
 import statistics
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 OCTOBER = HERE / "2026-10-19_rl_sweep"
 NOVEMBER = HERE / "2026-11-15_swarm_sweep"
 SAFETY = HERE / "2026-11-21_safety_layer"
+DECEMBER = HERE / "2026-12-10_single_drone_policy"
 TABLES = HERE / "tables"
 
 # Where the Gazebo runs of each controller are. The sweep has 1 to 3 drones;
@@ -117,6 +123,22 @@ SIMULATOR_PAIRS = (
     ("decision every 0.15 s in Gazebo", SAFETY / "mujoco" / "compare_final_0104.csv"),
     ("decision every 0.104 s in both", SAFETY / "mujoco" / "compare_fixed_timing.csv"),
 )
+# The five controllers of the thesis, under the names it uses, in the order in
+# which each one adds something to the one before.
+FIVE_GAZEBO = {
+    "flying straight": ARMS["straight"],
+    "single-drone policy": [DECEMBER / "policy", DECEMBER / "k4_policy"],
+    "final policy": SAFETY_ARMS["final policy"],
+    "with safety layer": SAFETY_ARMS["with layer"],
+    "full system": SAFETY_ARMS["with layer and recovery"],
+}
+FIVE_STEPS = (("flying straight", "single-drone policy"),
+              ("single-drone policy", "final policy"),
+              ("flying straight", "final policy"),
+              ("final policy", "with safety layer"),
+              ("with safety layer", "full system"),
+              ("final policy", "full system"),
+              ("flying straight", "full system"))
 ES_PROGRESS = SAFETY / "es" / "progress.csv"
 DECISION_S = 5 / 48       # one decision in MuJoCo, 5 control steps at 48 Hz
 OUTCOME_WORDS = {"reached": "arrived", "destroyed": "crashed", "timeout": "timed out",
@@ -153,7 +175,10 @@ def mean_std(values):
 
 
 def num(x, digits=2):
-    return "-" if x is None or math.isnan(x) else f"{x:.{digits}f}"
+    """x as text. A 5 is rounded up: 3,094 of 4,000 is 77.35%, so 77.4."""
+    if x is None or math.isnan(x):
+        return "-"
+    return str(Decimal(str(x)).quantize(Decimal(1).scaleb(-digits), ROUND_HALF_UP))
 
 
 def interval(successes, n):
@@ -276,6 +301,27 @@ def safety_mujoco(sources=None):
                      int(r["drone"]))] = r
         out[name] = flights
     return out
+
+
+def five_gazebo():
+    """{controller: {(run, drone): row}} for the five controllers."""
+    return {name: read_drones(folders) for name, folders in FIVE_GAZEBO.items()}
+
+
+def five_mujoco():
+    """{controller: [(drones, outcome)]} for the five controllers.
+
+    1 to 10 drones for all of them, 15 and 20 only for the last three."""
+    large = mujoco_flights()
+    safety, crowd = safety_mujoco(), safety_mujoco(SAFETY_CROWD)
+    out = {"flying straight": large["straight"],
+           "single-drone policy": large["trained alone"]}
+    for name, arm in (("final policy", "final policy"),
+                      ("with safety layer", "with layer"),
+                      ("full system", "with layer and recovery")):
+        out[name] = [*safety[arm].values(), *crowd[arm].values()]
+    return {name: [(f["k"], f["outcome"]) for f in flights]
+            for name, flights in out.items()}
 
 
 def mcnemar(only_a, only_b):
@@ -1034,6 +1080,91 @@ def table_es():
     }
 
 
+def table_five_gazebo(drones):
+    rows = []
+    for group in ("1 to 3", 4, 1, 2, 3):
+        for name, by_drone in drones.items():
+            ds = [d for d in by_drone.values() if in_group(d["k"], group)]
+            reached = count(d["arrived"] for d in ds)
+            rows.append([group, name, len(ds), reached,
+                         num(100 * reached / len(ds), 1), interval(reached, len(ds)),
+                         count(d["collided_with"] == "an obstacle" for d in ds),
+                         count(d["collided_with"] == "another drone" for d in ds),
+                         count(d["outcome"] == "timeout" for d in ds)])
+        rows.append(None)
+    return {
+        "name": "five_controllers_gazebo",
+        "title": "Gazebo: the five controllers on the same 100 scenarios",
+        "columns": ["drones", "controller", "flights", "arrived", "%",
+                    "95% interval", "hit obstacle", "hit drone", "timed out"],
+        "rows": rows,
+        "notes": ["Every policy decided every 0.104 s (the timing fixed on "
+                  "2026-11-19). The single-drone policy is the October policy, "
+                  "flown again on 2026-12-10.",
+                  "No drone in these runs touched the ground or left the area "
+                  "(px4/check_ground_area.py)."],
+    }
+
+
+def table_five_steps(drones):
+    rows = []
+    for before, after in FIVE_STEPS:
+        a, b = drones[before], drones[after]
+        for group in ("1 to 3", 4, "all"):
+            keys = [key for key in a if group == "all" or in_group(a[key]["k"], group)]
+            saved = count(b[x]["arrived"] and not a[x]["arrived"] for x in keys)
+            lost = count(a[x]["arrived"] and not b[x]["arrived"] for x in keys)
+            # The share of the drones of one scenario that arrived, after - before.
+            scenarios = {}
+            for x in keys:
+                scenarios.setdefault(x[0], []).append(b[x]["arrived"] - a[x]["arrived"])
+            gain = mean_std(100 * statistics.fmean(g) for g in scenarios.values())
+            rows.append([f"{before} -> {after}", group, len(keys), saved, lost,
+                         num(mcnemar(saved, lost), 4), len(scenarios),
+                         num(gain[0], 1), num(gain[1], 1)])
+        rows.append(None)
+    return {
+        "name": "five_controllers_drone_by_drone",
+        "title": "Gazebo: the same drone in the same scenario, from one of the "
+                 "five controllers to another",
+        "columns": ["comparison", "drones", "flights", "saved", "lost",
+                    "McNemar p", "scenarios", "mean gain", "std"],
+        "rows": rows,
+        "notes": ["Saved: did not arrive with the first controller, arrived "
+                  "with the second. Lost: the other way round.",
+                  "Gain: per scenario, the share of its drones that arrived "
+                  "with the second controller minus the share with the first, "
+                  "in percentage points."],
+    }
+
+
+def table_five_mujoco(flights):
+    rows = []
+    for k in (1, 2, 3, 4, 6, 8, 10, "1 to 10", *CROWD_COUNTS):
+        for name, fs in flights.items():
+            outs = [o for kk, o in fs if kk == k or (k == "1 to 10" and kk <= 10)]
+            if not outs:
+                continue
+            reached = count(o == "reached" for o in outs)
+            rows.append([k, name, len(outs), reached, num(100 * reached / len(outs), 1),
+                         interval(reached, len(outs)),
+                         count(o in MUJOCO_CRASHES for o in outs),
+                         count(o == "hit_drone" for o in outs),
+                         count(o == "timeout" for o in outs)])
+        rows.append(None)
+    return {
+        "name": "five_controllers_mujoco",
+        "title": "MuJoCo: the five controllers on the same mazes",
+        "columns": ["drones", "controller", "flights", "arrived", "%",
+                    "95% interval", "crashed", "hit drone", "timed out"],
+        "rows": rows,
+        "notes": ["400 mazes per number of drones. Crashed includes leaving "
+                  "the area and hit drone.",
+                  "15 and 20 drones were only flown with the last three "
+                  "controllers."],
+    }
+
+
 # ---------------------------------------------------------------- writing
 
 def as_text(table):
@@ -1090,6 +1221,12 @@ def main():
         table_safety_cost(safety, flights),
         table_es(),
         table_safety_crowd(safety_mujoco(SAFETY_CROWD)),
+    ]
+    five = five_gazebo()
+    tables += [
+        table_five_gazebo(five),
+        table_five_steps(five),
+        table_five_mujoco(five_mujoco()),
     ]
 
     TABLES.mkdir(parents=True, exist_ok=True)

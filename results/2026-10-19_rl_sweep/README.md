@@ -39,6 +39,14 @@ between drones per run (lower bounds, see below), and
 `evaluate_mujoco_1.txt` the policy flown in MuJoCo on the 25 single-drone
 scenarios (`rl/evaluate.py`).
 
+The numbers of this policy in the thesis are not from this sweep. It was flown
+again on 2026-12-10 with the fixed timing and also with 4 drones: 133 of 150
+and 88 of 100 (`results/2026-12-10_single_drone_policy/`). That folder also
+describes the one drone of this sweep that touched the ground before it
+reached its target (n20_k3_s1, the third drone). The collision monitor does
+not check the ground, so it is counted as an arrival here; as a crash it would
+be 134 of 150.
+
 ## The baseline was re-run first
 
 An `apt upgrade` on 2026-10-11 moved MAVROS from 2.14 to 2.16, gz-sim from 8.14

@@ -1,0 +1,12 @@
+batch_20261019_105440_straight: 150 drones, 0 problems, lowest after the climb 1.69 m above the ground (n12_k2_s1 drone1, 10.4 s)
+batch_20261116_054900_straight: 100 drones, 0 problems, lowest after the climb 1.70 m above the ground (n16_k4_s1 drone1, 9.8 s)
+batch_20261210_040551_single: 150 drones, 0 problems, lowest after the climb 1.85 m above the ground (n12_k1_s2 drone0, 6.7 s)
+batch_20261210_030239_k4_single: 100 drones, 0 problems, lowest after the climb 1.83 m above the ground (n4_k4_s1 drone1, 23.7 s)
+batch_20261120_033828_policy: 150 drones, 0 problems, lowest after the climb 1.85 m above the ground (n12_k1_s4 drone0, 8.3 s)
+batch_20261120_033828_k4_policy: 100 drones, 0 problems, lowest after the climb 1.85 m above the ground (n12_k4_s2 drone0, 6.9 s)
+batch_20261120_033828_shield: 150 drones, 0 problems, lowest after the climb 1.85 m above the ground (n12_k2_s1 drone0, 8.3 s)
+batch_20261120_033828_k4_shield: 100 drones, 0 problems, lowest after the climb 1.85 m above the ground (n12_k4_s2 drone2, 7.5 s)
+batch_20261121_101748_shield_recovery: 150 drones, 0 problems, lowest after the climb 1.85 m above the ground (n12_k2_s4 drone1, 8.3 s)
+batch_20261121_101748_k4_shield_recovery: 100 drones, 0 problems, lowest after the climb 1.85 m above the ground (n16_k4_s1 drone0, 9.3 s)
+
+1250 drones checked, 0 problems

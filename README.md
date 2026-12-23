@@ -170,6 +170,11 @@ Sweep (the same 75 scenarios as stage 2, both arms flown on 2026-10-19,
   for k = 1, 2, 3, none of them near another drone), and the drones it saves
   often pass close to an obstacle (median 0.45 m).
 
+In December this policy was flown again, with the decision timing fixed in
+stage 5 and also with 4 drones: 133 of 150 (89%) and 88 of 100. These are the
+numbers of the thesis for the single-drone policy
+(`results/2026-12-10_single_drone_policy/`).
+
 The straight arm was flown again instead of reusing September's, because a
 system update had changed MAVROS, Gazebo and the bridge. It gives the same
 result as in September: 72 of 75 runs identical and the same totals.
@@ -234,6 +239,11 @@ why Gazebo and MuJoCo give different results. Details are in
   14,000 arrived, with no crash and no contact.
 - An evolution strategy (Salimans et al. 2017) on the layer's four settings
   found nothing better than the chosen ones on ordinary mazes.
+
+The five controllers of the thesis side by side (flying straight, the stage 3
+policy, the stage 4 policy, with the layer, with the layer and the recovery)
+are in tables 23 to 25 of `results/tables/all_tables.txt` and in
+`results/figures/11_arrived_bars.pdf`.
 
 `results/make_tables.py` and `results/make_figures.py` make the tables and
 figures for the thesis from the result folders, into `results/tables/` and
@@ -360,6 +370,8 @@ px4/                          STAGES 2 TO 5: PX4 and MAVLink in 3D
                               --runs flies a list of runs instead of the grid
   compute_metrics_3d.py       a batch folder -> metrics.csv (per run), drones.csv (per
                               drone) and the tables per (n, k)
+  check_ground_area.py        checks the recorded paths for touching the ground or leaving
+                              the area, which the collision monitor does not see
   compare_sweeps_3d.py        a straight batch against a policy batch: per configuration,
                               per drone (saved or lost), clearances, distance between drones
   mavros_ns.py                finds where MAVROS puts its topics (this changed in 2.16)
@@ -414,6 +426,7 @@ results/                      one folder per experiment (see results/README.md)
   make_tables.py              the thesis tables from the result folders -> results/tables/
   make_figures.py             the thesis figures (needs matplotlib, run it in the venv)
                               -> results/figures/
+  make_arrived_figure.py      the bar chart of the five controllers (needs LaTeX)
   tables/                     every table as CSV, and all of them as text in all_tables.txt
   figures/                    every figure as PDF and PNG
 ```
@@ -982,6 +995,7 @@ Then the tables and figures for the thesis, from the repository root:
 ```bash
 python3 results/make_tables.py
 python results/make_figures.py
+python3 results/make_arrived_figure.py
 ```
 
 ### Notes on the RL stages

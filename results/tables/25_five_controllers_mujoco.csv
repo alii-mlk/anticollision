@@ -1,0 +1,47 @@
+drones,controller,flights,arrived,%,95% interval,crashed,hit drone,timed out
+1,flying straight,400,182,45.5,40.7 to 50.4,218,0,0
+1,single-drone policy,400,314,78.5,74.2 to 82.2,86,0,0
+1,final policy,400,375,93.8,90.9 to 95.7,23,0,2
+1,with safety layer,400,396,99.0,97.5 to 99.6,0,0,4
+1,full system,400,400,100.0,99.0 to 100.0,0,0,0
+2,flying straight,800,382,47.8,44.3 to 51.2,418,6,0
+2,single-drone policy,800,648,81.0,78.1 to 83.6,152,14,0
+2,final policy,800,767,95.9,94.3 to 97.0,28,0,5
+2,with safety layer,800,790,98.8,97.7 to 99.3,0,0,10
+2,full system,800,800,100.0,99.5 to 100.0,0,0,0
+3,flying straight,1200,537,44.8,42.0 to 47.6,663,26,0
+3,single-drone policy,1200,983,81.9,79.6 to 84.0,210,24,7
+3,final policy,1200,1148,95.7,94.4 to 96.7,47,0,5
+3,with safety layer,1200,1192,99.3,98.7 to 99.7,0,0,8
+3,full system,1200,1200,100.0,99.7 to 100.0,0,0,0
+4,flying straight,1600,744,46.5,44.1 to 48.9,856,46,0
+4,single-drone policy,1600,1293,80.8,78.8 to 82.7,292,52,15
+4,final policy,1600,1539,96.2,95.1 to 97.0,50,0,11
+4,with safety layer,1600,1586,99.1,98.5 to 99.5,0,0,14
+4,full system,1600,1600,100.0,99.8 to 100.0,0,0,0
+6,flying straight,2400,1044,43.5,41.5 to 45.5,1356,144,0
+6,single-drone policy,2400,1887,78.6,76.9 to 80.2,503,146,10
+6,final policy,2400,2263,94.3,93.3 to 95.2,120,0,17
+6,with safety layer,2400,2374,98.9,98.4 to 99.3,0,0,26
+6,full system,2400,2400,100.0,99.8 to 100.0,0,0,0
+8,flying straight,3200,1343,42.0,40.3 to 43.7,1857,238,0
+8,single-drone policy,3200,2517,78.7,77.2 to 80.0,668,178,15
+8,final policy,3200,3036,94.9,94.1 to 95.6,154,0,10
+8,with safety layer,3200,3183,99.5,99.2 to 99.7,0,0,17
+8,full system,3200,3200,100.0,99.9 to 100.0,0,0,0
+10,flying straight,4000,1738,43.5,41.9 to 45.0,2262,344,0
+10,single-drone policy,4000,3094,77.4,76.0 to 78.6,883,326,23
+10,final policy,4000,3814,95.4,94.7 to 96.0,167,0,19
+10,with safety layer,4000,3970,99.3,98.9 to 99.5,0,0,30
+10,full system,4000,4000,100.0,99.9 to 100.0,0,0,0
+1 to 10,flying straight,13600,5970,43.9,43.1 to 44.7,7630,804,0
+1 to 10,single-drone policy,13600,10736,78.9,78.2 to 79.6,2794,740,70
+1 to 10,final policy,13600,12942,95.2,94.8 to 95.5,589,0,69
+1 to 10,with safety layer,13600,13491,99.2,99.0 to 99.3,0,0,109
+1 to 10,full system,13600,13600,100.0,100.0 to 100.0,0,0,0
+15,final policy,6000,5711,95.2,94.6 to 95.7,270,10,19
+15,with safety layer,6000,5959,99.3,99.1 to 99.5,0,0,41
+15,full system,6000,6000,100.0,99.9 to 100.0,0,0,0
+20,final policy,8000,7587,94.8,94.3 to 95.3,391,20,22
+20,with safety layer,8000,7959,99.5,99.3 to 99.6,0,0,41
+20,full system,8000,8000,100.0,100.0 to 100.0,0,0,0

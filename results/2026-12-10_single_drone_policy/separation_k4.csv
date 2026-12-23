@@ -1,0 +1,51 @@
+controller,batch,run,k_drones,closest_m,measured,touched
+straight,batch_20261116_054900_straight,n12_k4_s1,4,1.731,at least,0
+straight,batch_20261116_054900_straight,n12_k4_s2,4,3.116,at least,0
+straight,batch_20261116_054900_straight,n12_k4_s3,4,0.411,at least,0
+straight,batch_20261116_054900_straight,n12_k4_s4,4,1.704,at least,0
+straight,batch_20261116_054900_straight,n12_k4_s5,4,3.858,at least,0
+straight,batch_20261116_054900_straight,n16_k4_s1,4,2.535,at least,0
+straight,batch_20261116_054900_straight,n16_k4_s2,4,0.746,at least,0
+straight,batch_20261116_054900_straight,n16_k4_s3,4,0.719,at least,0
+straight,batch_20261116_054900_straight,n16_k4_s4,4,1.784,at least,0
+straight,batch_20261116_054900_straight,n16_k4_s5,4,3.861,at least,0
+straight,batch_20261116_054900_straight,n20_k4_s1,4,4.538,at least,0
+straight,batch_20261116_054900_straight,n20_k4_s2,4,3.032,at least,0
+straight,batch_20261116_054900_straight,n20_k4_s3,4,0.710,at least,0
+straight,batch_20261116_054900_straight,n20_k4_s4,4,1.790,at least,0
+straight,batch_20261116_054900_straight,n20_k4_s5,4,3.958,at least,0
+straight,batch_20261116_054900_straight,n4_k4_s1,4,1.624,at least,0
+straight,batch_20261116_054900_straight,n4_k4_s2,4,0.816,at least,0
+straight,batch_20261116_054900_straight,n4_k4_s3,4,0.808,at least,0
+straight,batch_20261116_054900_straight,n4_k4_s4,4,1.766,at least,0
+straight,batch_20261116_054900_straight,n4_k4_s5,4,0.495,at least,1
+straight,batch_20261116_054900_straight,n8_k4_s1,4,1.732,at least,0
+straight,batch_20261116_054900_straight,n8_k4_s2,4,0.886,at least,0
+straight,batch_20261116_054900_straight,n8_k4_s3,4,2.997,at least,0
+straight,batch_20261116_054900_straight,n8_k4_s4,4,1.856,at least,0
+straight,batch_20261116_054900_straight,n8_k4_s5,4,0.566,at least,1
+policy,batch_20261210_030239_k4_single,n12_k4_s1,4,2.537,monitor,0
+policy,batch_20261210_030239_k4_single,n12_k4_s2,4,3.318,monitor,0
+policy,batch_20261210_030239_k4_single,n12_k4_s3,4,1.806,monitor,0
+policy,batch_20261210_030239_k4_single,n12_k4_s4,4,2.710,monitor,0
+policy,batch_20261210_030239_k4_single,n12_k4_s5,4,4.167,monitor,0
+policy,batch_20261210_030239_k4_single,n16_k4_s1,4,2.627,monitor,0
+policy,batch_20261210_030239_k4_single,n16_k4_s2,4,3.183,monitor,0
+policy,batch_20261210_030239_k4_single,n16_k4_s3,4,2.567,monitor,0
+policy,batch_20261210_030239_k4_single,n16_k4_s4,4,4.614,monitor,0
+policy,batch_20261210_030239_k4_single,n16_k4_s5,4,4.755,monitor,0
+policy,batch_20261210_030239_k4_single,n20_k4_s1,4,2.880,monitor,0
+policy,batch_20261210_030239_k4_single,n20_k4_s2,4,2.932,monitor,0
+policy,batch_20261210_030239_k4_single,n20_k4_s3,4,2.476,monitor,0
+policy,batch_20261210_030239_k4_single,n20_k4_s4,4,2.411,monitor,0
+policy,batch_20261210_030239_k4_single,n20_k4_s5,4,4.923,monitor,0
+policy,batch_20261210_030239_k4_single,n4_k4_s1,4,1.600,monitor,0
+policy,batch_20261210_030239_k4_single,n4_k4_s2,4,4.372,monitor,0
+policy,batch_20261210_030239_k4_single,n4_k4_s3,4,2.064,monitor,0
+policy,batch_20261210_030239_k4_single,n4_k4_s4,4,1.810,monitor,0
+policy,batch_20261210_030239_k4_single,n4_k4_s5,4,4.001,monitor,0
+policy,batch_20261210_030239_k4_single,n8_k4_s1,4,2.125,monitor,0
+policy,batch_20261210_030239_k4_single,n8_k4_s2,4,3.325,monitor,0
+policy,batch_20261210_030239_k4_single,n8_k4_s3,4,1.678,monitor,0
+policy,batch_20261210_030239_k4_single,n8_k4_s4,4,2.635,monitor,0
+policy,batch_20261210_030239_k4_single,n8_k4_s5,4,3.512,monitor,0

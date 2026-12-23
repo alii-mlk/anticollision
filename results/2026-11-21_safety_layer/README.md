@@ -26,7 +26,7 @@ drone decides every 0.1042 s, and none slower than every 0.1058 s
 
 The timing was not what made the two simulators differ. Flown in MuJoCo with a
 decision every 0.146 s, the closest it can get to 0.15 s, the policy crashed
-5.2, 3.6, 4.3 and 3.1% of the flights with 1 to 4 drones, against 5.8, 3.5,
+5.3, 3.6, 4.3 and 3.1% of the flights with 1 to 4 drones, against 5.8, 3.5,
 3.9 and 3.1% at 0.104 s on the same mazes (`mujoco/large_swarm_scaling_0146.txt`
 and `../2026-11-15_swarm_sweep/mujoco/large_swarm_scaling_2.txt`).
 
@@ -61,7 +61,11 @@ The rates that looked different in stage 4 (2% crashes in Gazebo with 1 to 3
 drones against 4% in MuJoCo, 7% against 3% with 4 drones) come from different
 mazes and few Gazebo flights: Gazebo is better with 1 to 3 drones and worse
 with 4, and neither difference is significant (Fisher test, p = 0.28 and
-0.08). The explanation is therefore: small differences in how the two drones
+0.08). With the fixed timing, the numbers of the thesis, it is 2.0% against
+4.1% (p = 0.28) and 8% against 3.1% (p = 0.02). The second one is significant,
+but it most likely comes from the mazes too: on the same 25 mazes with 4
+drones, 7 of the 100 drones crashed in MuJoCo and 8 in Gazebo. The explanation
+is therefore: small differences in how the two drones
 move only matter for drones that already pass within centimetres of a box, and
 the Gazebo sets are too small to show rates of a few percent precisely.
 
